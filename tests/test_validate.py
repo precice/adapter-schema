@@ -6,6 +6,8 @@ import unittest
 import json
 import os
 
+from jsonschema.exceptions import ValidationError
+
 try:
     from importlib.resources import files
 except ImportError:
@@ -38,6 +40,44 @@ class TestValidateFunction(unittest.TestCase):
             self.fail(f"Validation failed for valid config: {e}")
 
 
+
+    def test_duplicate_data_names(self):
+        """Different solver settings do not make a repeated data name valid."""
+        for field in ("read_data", "write_data"):
+            with self.subTest(field=field):
+                config = {
+                    "participant_name": "Fluid",
+                    "precice_config_file_path": "../precice-config.xml",
+                    "interfaces": [
+                        {"mesh_name": "Fluid-Mesh"},
+                        {
+                            "mesh_name": "Solid-Mesh",
+                            field: [
+                                {"name": "Force"},
+                                {"name": "Velocity"},
+                                {"name": "Force", "solver_name": "F"},
+                            ],
+                        },
+                    ],
+                }
+                with self.assertRaisesRegex(ValidationError, "Force") as error:
+                    preciceadapterschema.validate(config)
+                self.assertEqual(list(error.exception.path), ["interfaces", 1, field, 2, "name"])
+
+    def test_data_names_can_repeat_across_lists_and_interfaces(self):
+        config = {
+            "participant_name": "Fluid",
+            "precice_config_file_path": "../precice-config.xml",
+            "interfaces": [
+                {
+                    "mesh_name": "Fluid-Mesh",
+                    "read_data": [{"name": "Force"}, {"name": "Velocity"}],
+                    "write_data": [{"name": "Force"}],
+                },
+                {"mesh_name": "Solid-Mesh", "read_data": [{"name": "Force"}]},
+            ],
+        }
+        preciceadapterschema.validate(config)
 
     def test_schema_for_empty_config(self):
         """Test that the validation function fails for an empty config.

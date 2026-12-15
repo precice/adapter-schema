@@ -46,6 +46,8 @@ except Exception as e:
 
 The schema file (`precice_adapter_config.schema.json`) is included in the package and loaded automatically by the `validate` function.
 
+After schema validation, `validate` checks that data names are unique within each interface's `read_data` and `write_data` lists. The same name can appear in both lists or on different interfaces. This check runs only in the Python validator.
+
 ## Configuring preCICE Adapters
 
 We recommend using [MetaConfigurator](https://metaconfigurator.org/?schema=https://github.com/precice/adapter-schema/blob/main/preciceadapterschema/precice_adapter_config.schema.json&settings=https://github.com/precice/adapter-schema/blob/main/metaconfigurator_settings.json) to create and edit preCICE adapter configurations. It provides a user-friendly interface and ensures that your configurations are always valid according to the schema.

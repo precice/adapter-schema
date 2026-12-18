@@ -26,6 +26,7 @@ classifiers = [
 ]
 dependencies = [
     "jsonschema>=4.0.0",
+    "PyYAML>=6.0",
     "importlib-resources>=5.0.0; python_version < '3.9'",
 ]
 

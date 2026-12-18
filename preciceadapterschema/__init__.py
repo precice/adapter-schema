@@ -1,1 +1,1 @@
-from preciceadapterschema.validate import validate
+from preciceadapterschema.validate import validate, validate_file

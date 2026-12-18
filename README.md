@@ -27,6 +27,30 @@ pip install -e .
 
 ## Usage
 
+### Validate a file
+
+Save the following configuration as `adapter.yaml`:
+
+```yaml
+participant_name: Fluid
+precice_config_file_path: ../precice-config.xml
+interfaces:
+  - mesh_name: Fluid-Mesh
+```
+
+```python
+from preciceadapterschema import validate_file
+
+validate_file("adapter.yaml")
+```
+
+`validate_file` reads a single YAML document (`.yaml`, `.yml`) with PyYAML's
+`safe_load` or a JSON document (`.json`) with Python's JSON parser. Both use
+the same schema. A well-formed file that fails validation raises
+`jsonschema.ValidationError`.
+
+### Validate a Python object
+
 The `preciceadapterschema` package provides a `validate` function to validate preCICE adapter configurations against the JSON schema.
 
 ```python

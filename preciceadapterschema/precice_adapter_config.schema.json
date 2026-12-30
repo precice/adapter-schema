@@ -98,6 +98,9 @@
           "mesh_name"
         ],
         "if": {
+          "required": [
+            "is_received"
+          ],
           "properties": {
             "is_received": {
               "const": true

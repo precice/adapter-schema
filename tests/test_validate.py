@@ -6,6 +6,8 @@ import unittest
 import json
 import os
 
+from jsonschema.exceptions import ValidationError
+
 try:
     from importlib.resources import files
 except ImportError:
@@ -16,6 +18,20 @@ import preciceadapterschema
 
 class TestValidateFunction(unittest.TestCase):
     """Tests for the validate function."""
+
+    def test_location_type_with_optional_is_received(self):
+        def config(**options):
+            return {
+                "participant_name": "Fluid",
+                "precice_config_file_path": "../precice-config.xml",
+                "interfaces": [{"mesh_name": "Fluid-Mesh", **options}],
+            }
+
+        preciceadapterschema.validate(config(location_type="faceCenters"))
+        preciceadapterschema.validate(config(is_received=False, location_type="faceCenters"))
+        preciceadapterschema.validate(config(is_received=True))
+        with self.assertRaises(ValidationError):
+            preciceadapterschema.validate(config(is_received=True, location_type="faceCenters"))
 
     def test_schema_file_accessible_via_importlib(self):
         """Test that the schema file is accessible via importlib.resources."""
